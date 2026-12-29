@@ -30,13 +30,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Connect each page through the shared API client; implement data rendering plus accessible loading, empty, and error states.
+- Logic tier decision: Implement and test the API contracts in dependency order: teams and activities, leaderboard aggregation, then activity-informed workout suggestions. Keep invalid IDs/input on deliberate 4xx responses.
+- Data tier decision: Define and test the required schemas/validation, then align seed data with those models.
+- Activity tracking approach: Return `400` for invalid input and `404` if the referenced user or team does not exist. Save valid activities with one point per minute and the current time as `occurredAt`.
+- Team management approach: Require a name and mascot. Members default to an empty list; if provided, each ID must reference an existing user.
+- Leaderboard approach: Sum activity points by team, including teams with no activity at zero points. Sort highest total first, break ties by team name, and assign ranks starting at 1.
+- Workout suggestions approach: Match the email to a user and recommend workouts for their latest activity. If that activity has no matching workouts (or there is no activity), use their fitness goal. Explain each match and return `404` for an unknown user.
 
 ## Test plan
 
@@ -47,3 +47,4 @@ Record the commands you run and what each failure means.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+- Step 4 frontend implementation check (from the repository root): `node .github/scripts/grade-step.mjs step4-frontend`. This verifies that each page calls the shared API client directly.
