@@ -47,3 +47,4 @@ Record the commands you run and what each failure means.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+- Step 4 frontend implementation check (from the repository root): `node .github/scripts/grade-step.mjs step4-frontend`. This verifies that each page calls the shared API client directly.

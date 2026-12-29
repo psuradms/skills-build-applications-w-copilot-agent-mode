@@ -1,16 +1,17 @@
+import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
 type Activity = { _id?: string; type: string; minutes: number; points: number };
+const loadActivities = () => getJson<{ activities: Activity[] }>('/api/activities').then(({ activities }) => activities);
 
 export default function Activities() {
   return (
     <CapabilityCard
       title="Activities"
       description="Track student activity minutes and points."
-      path="/api/activities"
-      collection="activities"
+      loadItems={loadActivities}
       emptyMessage="No activities yet."
-      renderItem={(activity: Activity) => `${activity.type}: ${activity.minutes} min, ${activity.points} points`}
+      renderItem={(activity) => `${activity.type}: ${activity.minutes} min, ${activity.points} points`}
     />
   );
 }

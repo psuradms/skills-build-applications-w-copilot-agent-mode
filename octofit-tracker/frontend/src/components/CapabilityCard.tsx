@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
-type Props<Item, Key extends string> = {
+type Props<Item> = {
   title: string;
   description: string;
-  path: string;
-  collection: Key;
+  loadItems: () => Promise<Item[]>;
   emptyMessage: string;
   renderItem: (item: Item) => ReactNode;
 };
@@ -16,19 +14,18 @@ type LoadState<Item> =
   | { status: 'error' }
   | { status: 'ready'; items: Item[] };
 
-export function CapabilityCard<Item extends { _id?: string } | { rank: number }, Key extends string>({
-  title, description, path, collection, emptyMessage, renderItem,
-}: Props<Item, Key>) {
+export function CapabilityCard<Item extends { _id?: string } | { rank: number }>({
+  title, description, loadItems, emptyMessage, renderItem,
+}: Props<Item>) {
   const [state, setState] = useState<LoadState<Item>>({ status: 'loading' });
   const label = title.toLowerCase();
 
   useEffect(() => {
     let active = true;
     setState({ status: 'loading' });
-    getJson<Record<Key, Item[]>>(path).then(
-      (data) => {
+    loadItems().then(
+      (items) => {
         if (active) {
-          const items = data?.[collection];
           setState(Array.isArray(items) ? { status: 'ready', items } : { status: 'error' });
         }
       },
@@ -37,7 +34,7 @@ export function CapabilityCard<Item extends { _id?: string } | { rank: number },
       },
     );
     return () => { active = false; };
-  }, [path, collection]);
+  }, [loadItems]);
 
   return (
     <section className="card h-100">
