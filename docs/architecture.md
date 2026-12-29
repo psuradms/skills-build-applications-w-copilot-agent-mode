@@ -33,10 +33,10 @@ Record your plan here before editing code.
 - Presentation tier decision: Connect each page through the shared API client; implement data rendering plus accessible loading, empty, and error states.
 - Logic tier decision: Implement and test the API contracts in dependency order: teams and activities, leaderboard aggregation, then activity-informed workout suggestions. Keep invalid IDs/input on deliberate 4xx responses.
 - Data tier decision: Define and test the required schemas/validation, then align seed data with those models.
-- Activity tracking approach: Validate the submitted user and team IDs, confirm both records exist, then save the activity with computed points and an occurrence date. Return a deliberate 4xx for invalid input or missing records.
-- Team management approach: Require a name; accept a mascot and member IDs, validate references, and return created/listed teams with their name, mascot, and members.
-- Leaderboard approach: Sum activity points by team, sort highest total first, and assign ranks starting at 1.
-- Workout suggestions approach: Match the email to a user, then use their fitness goal and recent activities to choose a relevant suggestion with an explanatory reason. Return a deliberate 4xx if no user matches.
+- Activity tracking approach: Return `400` for invalid input and `404` if the referenced user or team does not exist. Save valid activities with one point per minute and the current time as `occurredAt`.
+- Team management approach: Require a name and mascot. Members default to an empty list; if provided, each ID must reference an existing user.
+- Leaderboard approach: Sum activity points by team, including teams with no activity at zero points. Sort highest total first, break ties by team name, and assign ranks starting at 1.
+- Workout suggestions approach: Match the email to a user and recommend workouts for their latest activity. If that activity has no matching workouts (or there is no activity), use their fitness goal. Explain each match and return `404` for an unknown user.
 
 ## Test plan
 
